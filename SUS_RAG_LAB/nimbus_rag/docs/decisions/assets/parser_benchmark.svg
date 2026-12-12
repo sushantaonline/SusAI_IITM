@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">NimbusDesk parser benchmark</title>
+  <desc id="desc">The five-page test took 0.181 seconds with pypdf and 7.551 seconds with LlamaParse Agentic. Both parsers had mean reference-token recall of 99.62 percent. LlamaParse preserved table structure more clearly.</desc>
+  <defs>
+    <style>
+      .bg{fill:#ffffff}.title{font:700 30px Arial,sans-serif;fill:#172033}.subtitle{font:16px Arial,sans-serif;fill:#526078}
+      .panel{fill:#f7f9fc;stroke:#d8dfeb;stroke-width:2}.ptitle{font:700 21px Arial,sans-serif;fill:#202b3d}
+      .label{font:16px Arial,sans-serif;fill:#334155}.value{font:700 17px Arial,sans-serif;fill:#172033}
+      .small{font:14px Arial,sans-serif;fill:#526078}.axis{stroke:#9aa7ba;stroke-width:1.5}.grid{stroke:#e1e7f0;stroke-width:1}
+      .pypdf{fill:#4778b8}.llama{fill:#168a83}.track{fill:#e7ecf3}.callout{fill:#eaf4f3;stroke:#b8d9d5;stroke-width:1.5}
+    </style>
+  </defs>
+  <rect class="bg" width="1200" height="600"/>
+  <text class="title" x="48" y="54">NimbusDesk parser benchmark</text>
+  <text class="subtitle" x="48" y="83">Representative 5-page test · standard-sla-apac-2026.pdf · same source SHA-256</text>
+
+  <rect class="panel" x="40" y="115" width="545" height="390" rx="16"/>
+  <text class="ptitle" x="72" y="157">Processing time</text>
+  <text class="small" x="72" y="182">Elapsed seconds · shorter is faster</text>
+
+  <text class="label" x="72" y="244">pypdf</text>
+  <rect class="track" x="190" y="220" width="330" height="34" rx="6"/>
+  <rect class="pypdf" x="190" y="220" width="7.9" height="34" rx="4"/>
+  <text class="value" x="210" y="244">0.181 s</text>
+
+  <text class="label" x="72" y="318">LlamaParse</text>
+  <rect class="track" x="190" y="294" width="330" height="34" rx="6"/>
+  <rect class="llama" x="190" y="294" width="311.5" height="34" rx="6"/>
+  <text x="510" y="318" text-anchor="end" style="font:700 17px Arial,sans-serif;fill:#ffffff">7.551 s</text>
+
+  <line class="axis" x1="190" y1="354" x2="520" y2="354"/>
+  <line class="grid" x1="190" y1="350" x2="190" y2="360"/>
+  <line class="grid" x1="355" y1="350" x2="355" y2="360"/>
+  <line class="grid" x1="520" y1="350" x2="520" y2="360"/>
+  <text class="small" x="190" y="379" text-anchor="middle">0</text>
+  <text class="small" x="355" y="379" text-anchor="middle">4</text>
+  <text class="small" x="520" y="379" text-anchor="middle">8 sec</text>
+
+  <rect class="callout" x="72" y="411" width="450" height="62" rx="10"/>
+  <text x="92" y="449" style="font:700 23px Arial,sans-serif;fill:#176c67">41.7× longer</text>
+  <text class="small" x="270" y="448">LlamaParse vs pypdf in this test</text>
+
+  <rect class="panel" x="615" y="115" width="545" height="390" rx="16"/>
+  <text class="ptitle" x="647" y="157">Mean reference-token recall</text>
+  <text class="small" x="647" y="182">Five-page average · text overlap, not answer accuracy</text>
+
+  <text class="label" x="647" y="244">pypdf</text>
+  <rect class="track" x="765" y="220" width="330" height="34" rx="6"/>
+  <rect class="pypdf" x="765" y="220" width="328.75" height="34" rx="6"/>
+  <text x="1082" y="244" text-anchor="end" style="font:700 17px Arial,sans-serif;fill:#ffffff">99.62%</text>
+
+  <text class="label" x="647" y="318">LlamaParse</text>
+  <rect class="track" x="765" y="294" width="330" height="34" rx="6"/>
+  <rect class="llama" x="765" y="294" width="328.75" height="34" rx="6"/>
+  <text x="1082" y="318" text-anchor="end" style="font:700 17px Arial,sans-serif;fill:#ffffff">99.62%</text>
+
+  <line class="axis" x1="765" y1="354" x2="1095" y2="354"/>
+  <text class="small" x="765" y="379" text-anchor="middle">0%</text>
+  <text class="small" x="1095" y="379" text-anchor="middle">100%</text>
+  <rect class="callout" x="647" y="411" width="450" height="62" rx="10"/>
+  <text x="667" y="448" style="font:700 20px Arial,sans-serif;fill:#176c67">Same measured recall</text>
+  <text class="small" x="887" y="448">for both parsers</text>
+
+  <text class="small" x="48" y="548">Decision rationale: LlamaParse produced clearer Markdown table structure (headers, rows and columns),</text>
+  <text class="small" x="48" y="570">which is preferable for downstream chunking and evidence retrieval in this table-heavy SLA. One-document result only.</text>
+</svg>

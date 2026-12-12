@@ -1,0 +1,33 @@
+digraph DFD {
+  graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.38", ranksep="0.48", splines=ortho, fontname="Arial", label="NIMBUSDESK ADVANCED RAG — DATA FLOW DIAGRAM", labelloc=t, fontsize=18, fontcolor="#183153"];
+  node [shape=box, style="rounded,filled", fillcolor="#F2F6FC", color="#90A7C4", penwidth=1.2, fontname="Arial", fontsize=10, fontcolor="#172B4D", margin="0.15,0.10"];
+  edge [color="#526B8A", penwidth=1.35, arrowsize=0.7, fontname="Arial", fontsize=9];
+  src [label="Source corpus\nPDF · DOCX · TXT · Web/HTML", fillcolor="#E8F0FF"];
+  pre [label="01 · Corpus preflight\nTrust status · manifest · quarantine"];
+  parse [label="04/05 · Parse & extract\nApproved source records"];
+  meta [label="06 · Metadata enrichment\nType · scope · version · product"];
+  chunk [label="07 · Hierarchical chunking\nLogical parents + child passages\nsearch_text + original_text"];
+  subgraph cluster_store {
+    label="08 · Persistence and retrieval indexes"; color="#B8C7D9"; style="rounded,dashed"; fontname="Arial"; fontsize=11;
+    pg [label="PostgreSQL 17\nnimbusdesk schema\nCanonical relational records\nDocuments · metadata · parents · children", fillcolor="#E8F7F2", color="#68A891"];
+    emb [label="Dense + sparse embedding\nMiniLM 384-D · FastEmbed BM25"];
+    qd [label="Qdrant\nnimbusdesk_chunks\nNamed vectors: dense + bm25\nFilterable payload + IDF", fillcolor="#F0ECFF", color="#9B8AD1"];
+  }
+  question [label="User question + metadata scope", fillcolor="#FFF5E7", color="#D5A45B"];
+  filt [label="Source-family prefilters\nAccess policy · SLA · support guide"];
+  dual [label="Parallel retrieval\nDense prefetch + BM25 prefetch"];
+  rrf [label="Qdrant Reciprocal Rank Fusion\nBranch-local hybrid result lists", fillcolor="#E8F0FF"];
+  parent [label="Parent expansion\nPostgreSQL logical context"];
+  rerank [label="BGE Cross-Encoder reranker\nFamily-focused candidate ranking"];
+  final [label="Final source-diverse Top-5\nEvidence passages + page/source refs", fillcolor="#E8F7F2", color="#68A891"];
+  src -> pre -> parse -> meta -> chunk;
+  chunk -> pg [label="relational rows"];
+  chunk -> emb [label="child search_text"];
+  emb -> qd [label="dense + BM25 vectors"];
+  question -> filt -> dual;
+  dual -> qd [label="filtered vector queries"];
+  qd -> rrf [label="dense/sparse candidates"];
+  rrf -> parent;
+  pg -> parent [label="parent_id lookup"];
+  parent -> rerank -> final;
+}

@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: nimbus_pg
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5433:5432"
+    environment:
+      POSTGRES_DB: ${NIMBUS_PG_DB:?Set NIMBUS_PG_DB in .env}
+      POSTGRES_USER: ${NIMBUS_PG_USER:?Set NIMBUS_PG_USER in .env}
+      POSTGRES_PASSWORD: ${NIMBUS_PG_PASSWORD:?Set NIMBUS_PG_PASSWORD in .env}
+    volumes:
+      - nimbus_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.2
+    container_name: nimbus_qdrant
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6335:6333"
+      - "127.0.0.1:6336:6334"
+    volumes:
+      - nimbus_qdr:/qdrant/storage
+
+volumes:
+  nimbus_pg_data:
+    name: nimbus_pg_data
+
+  nimbus_qdr:
+    name: nimbus_qdr

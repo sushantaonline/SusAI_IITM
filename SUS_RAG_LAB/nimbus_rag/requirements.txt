@@ -1,0 +1,48 @@
+# API and application
+fastapi
+uvicorn[standard]
+streamlit
+python-multipart
+
+# Database
+sqlalchemy>=2.0,<3.0
+alembic
+psycopg[binary]
+
+# Vector database
+qdrant-client
+
+# Embeddings
+sentence-transformers
+numpy
+
+# PDF and document processing
+pymupdf
+pypdf
+pdfplumber
+python-docx
+openpyxl
+beautifulsoup4
+
+# LlamaCloud - LlamaParse and LlamaExtract
+llama-cloud>=2.8
+
+# LLM - OpenRouter compatible API
+openai
+
+# Configuration and validation
+pydantic>=2.0
+pydantic-settings
+python-dotenv
+
+# Reliability and HTTP
+httpx
+tenacity
+
+# Testing and notebooks
+pytest
+pytest-cov
+ipykernel
+
+# Code quality
+ruff

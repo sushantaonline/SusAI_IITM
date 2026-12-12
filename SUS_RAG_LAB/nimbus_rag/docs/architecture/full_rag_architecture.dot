@@ -1,0 +1,100 @@
+digraph NimbusDesk_Advanced_RAG_Architecture {
+  graph [
+    rankdir=LR,
+    bgcolor="transparent",
+    pad="0.28",
+    nodesep="0.38",
+    ranksep="0.72",
+    splines=ortho,
+    compound=true,
+    newrank=true,
+    fontname="DejaVu Sans",
+    fontsize=22,
+    fontcolor="#EAF3FF",
+    labelloc="t",
+    label="NIMBUSDESK  |  ADVANCED RAG — END-TO-END ARCHITECTURE",
+    dpi=180
+  ];
+  node [
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#111D30",
+    color="#70A9FF",
+    penwidth=1.7,
+    fontname="DejaVu Sans",
+    fontsize=14,
+    fontcolor="#F0F6FF",
+    margin="0.18,0.12"
+  ];
+  edge [
+    color="#45DDF4",
+    penwidth=2.0,
+    arrowsize=0.85,
+    fontname="DejaVu Sans",
+    fontsize=10,
+    fontcolor="#BDEFFF"
+  ];
+
+  subgraph cluster_ingest {
+    label="01  INGESTION & GOVERNANCE";
+    color="#4B8FE8"; fontcolor="#8FC4FF"; penwidth=1.7; style="rounded";
+    source [label="SOURCE CORPUS\nPDF · DOCX · TXT · Web/HTML\n30 source files"];
+    gate [label="CORPUS PREFLIGHT\nTrust / manifest / quarantine\n27 approved · 3 quarantined", color="#57DDB4"];
+    parse [label="PARSING & NORMALIZATION\nPyMuPDF · python-docx\nBeautifulSoup / text extraction"];
+    enrich [label="METADATA ENRICHMENT\nDocument type · year · region · plan\nProduct · version · error code · trust"];
+    chunk [label="HIERARCHICAL CHUNKING\n319 logical parents · 661 children\n512-token parent / 128-token child\n20-token overlap target", color="#A78BFA"];
+    source -> gate -> parse -> enrich -> chunk;
+  }
+
+  subgraph cluster_persist {
+    label="02  PERSISTENCE & INDEXING";
+    color="#35B997"; fontcolor="#73E6C0"; penwidth=1.7; style="rounded";
+    pg [label="POSTGRESQL 17  |  CANONICAL STORE\nSchema: nimbusdesk · 9 tables\nDocuments · metadata · parents · children\nPort 5433", color="#55DDB1", fillcolor="#102A29"];
+    dense [label="DENSE EMBEDDING\nMiniLM sentence-transformer\n384 dimensions · Cosine", color="#63B5FF"];
+    sparse [label="SPARSE EMBEDDING\nFastEmbed · Qdrant/BM25\nExact terms · codes · commands", color="#F4C66A"];
+    qd [label="QDRANT  |  RETRIEVAL INDEX\nCollection: nimbusdesk_chunks\n661 points · dense 384-D + bm25 / IDF\nMetadata payload indexes · Port 6335", color="#54DDF2", fillcolor="#102735"];
+    chunk -> pg [color="#55DDB1", label="canonical records"];
+    chunk -> dense [color="#63B5FF", label="search_text"];
+    chunk -> sparse [color="#F4C66A", label="search_text"];
+    dense -> qd [color="#63B5FF", label="dense vector"];
+    sparse -> qd [color="#F4C66A", label="sparse vector"];
+  }
+
+  subgraph cluster_query {
+    label="03  HYBRID QUERY & FUSION";
+    color="#B18AF4"; fontcolor="#D0B5FF"; penwidth=1.7; style="rounded";
+    query [label="USER QUESTION + SCOPE\nQuestion · year · region · plan\nProduct · version · error code", color="#A78BFA"];
+    prefilter [label="SOURCE-FAMILY METADATA PREFILTERS\nAccess policy: region + plan + year\nSLA: region + plan + year\nGuide: product + version + code + year", color="#A78BFA"];
+    dq [label="DENSE QUERY\nMiniLM query vector", color="#63B5FF"];
+    sq [label="SPARSE QUERY\nFastEmbed query_embed()", color="#F4C66A"];
+    prefetch [label="QDRANT PREFETCH\nFiltered dense + BM25 searches\n25 candidates per retriever", color="#54DDF2"];
+    rrf [label="QDRANT RECIPROCAL RANK FUSION\nDense + sparse ranked lists\nTop-15 per source-family branch", color="#C09BFF", fillcolor="#241B3B"];
+    query -> prefilter;
+    prefilter -> dq [color="#63B5FF"];
+    prefilter -> sq [color="#F4C66A"];
+    dq -> prefetch [color="#63B5FF"];
+    sq -> prefetch [color="#F4C66A"];
+    qd -> prefetch [style=dashed, color="#54DDF2", label="indexed vectors + payload"];
+    prefetch -> rrf [color="#C09BFF"];
+  }
+
+  subgraph cluster_evidence {
+    label="04  CONTEXT, RERANKING & EVALUATION";
+    color="#F0B65B"; fontcolor="#FFD58B"; penwidth=1.7; style="rounded";
+    expand [label="PARENT CONTEXT EXPANSION\nResolve child parent_id\nLoad logical section + page span", color="#55DDB1"];
+    rerank [label="BGE CROSS-ENCODER RERANKER\nBAAI/bge-reranker-base · CPU\nFamily-focused relevance scoring", color="#FF9F91"];
+    top5 [label="SOURCE-DIVERSE FINAL EVIDENCE\nTop-5 child passages + parent context\nSource / page / metadata citations", color="#55DDB1", fillcolor="#102A29"];
+    eval [label="STAGE 09 EVALUATION\nChild recall + parent-context recall\nRecall@pool · Recall@5 · latency", color="#F4C66A"];
+    ui [label="STREAMLIT CONTROL ROOM\nOverview · Ask & Retrieve · Evaluation\nPostgreSQL · Qdrant · Architecture", color="#70A9FF"];
+    rrf -> expand [color="#C09BFF", label="fused child IDs"];
+    pg -> expand [style=dashed, color="#55DDB1", label="parent_id lookup"];
+    expand -> rerank [color="#FF9F91"];
+    rerank -> top5 [color="#55DDB1"];
+    top5 -> eval [color="#F4C66A"];
+    eval -> ui [color="#70A9FF"];
+  }
+
+  note [shape=note, style="filled", fillcolor="#1A2638", color="#849AB8", fontcolor="#D7E4F5", fontsize=11,
+        label="IMPLEMENTATION BOUNDARY\nThe verified project implements retrieval and evidence ranking.\nLLM answer generation is not included in the current Stage 09 pipeline."];
+  ui -> note [style=dotted, color="#91A8C9", penwidth=2.0, arrowhead=none];
+}

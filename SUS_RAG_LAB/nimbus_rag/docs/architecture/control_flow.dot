@@ -1,0 +1,25 @@
+digraph CFD {
+  graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.3", ranksep="0.38", splines=ortho, fontname="Arial", label="NIMBUSDESK ADVANCED RAG — CONTROL FLOW DIAGRAM", labelloc=t, fontsize=18, fontcolor="#183153"];
+  node [shape=box, style="rounded,filled", fillcolor="#F2F6FC", color="#90A7C4", penwidth=1.15, fontname="Arial", fontsize=10, fontcolor="#172B4D", margin="0.14,0.08"];
+  edge [color="#526B8A", penwidth=1.25, arrowsize=0.7, fontname="Arial", fontsize=9];
+  start [label="START", shape=oval, fillcolor="#E8F7F2", color="#68A891"];
+  s01 [label="01 · Corpus preflight"];
+  s02 [label="02 · Qdrant collection & indexes"];
+  s03a [label="03 · Storage/schema verification"];
+  s04 [label="04 · Parser comparison"];
+  s05 [label="05 · Approved corpus parsing"];
+  s06 [label="06 · Metadata enrichment"];
+  s07 [label="07 · Parent/child chunk construction"];
+  s08 [label="08 · Dense + BM25 embeddings and upsert"];
+  s03b [label="03 · PostgreSQL + Qdrant verification", fillcolor="#E8F7F2", color="#68A891"];
+  gate [label="Storage checks pass?", shape=diamond, fillcolor="#FFF5E7", color="#D5A45B"];
+  s09 [label="09 · Hybrid retrieval evaluation\nMetadata prefilter → Dense/BM25 → RRF → rerank"];
+  app [label="Streamlit control room\nQuery · evaluation · PostgreSQL · Qdrant"];
+  evidence [label="Evidence review & report capture"];
+  end [label="END / COMMIT", shape=oval, fillcolor="#E8F7F2", color="#68A891"];
+  stop [label="STOP · inspect failed check", shape=octagon, fillcolor="#FFF0F0", color="#D47A7A"];
+  start -> s01 -> s02 -> s03a -> s04 -> s05 -> s06 -> s07 -> s08 -> s03b -> gate;
+  gate -> s09 [label="yes"];
+  gate -> stop [label="no"];
+  s09 -> app -> evidence -> end;
+}

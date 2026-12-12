@@ -1,0 +1,49 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Testing and tooling
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Logs and generated artifacts
+logs/
+data/extracted/
+data/processed/
+
+# Model caches
+.cache/
+models/
+
+# Source corpus - keep local, do not commit
+data/input/
+
+# Local evaluation data and private references
+data/evaluation/retrieval/
+data/evaluation/reference/instructor_answer_key.json
+data/source_reference/reference_originals.json
+
+# Generated files and local databases
+*.npz
+*.sqlite
+*.sqlite3
+processing_manifest.json
+
+# Historical backups and obsolete files
+docker-compose.previous.yml
+old*_app.py*
+scripts/*old*
+docs/architecture/*copy.dot
+docs/architecture/old*
+docs/architecture/whitebg_*
+docs/architecture/NimbusDesk_Advanced_RAG_Technical_Design.md

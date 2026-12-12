@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "description": "Human-reviewed trust decisions. Do not copy expected decisions from the instructor answer key.",
+  "decisions": [
+    {
+      "source_path": "relative/path/under/data/input/document.pdf",
+      "decision": "approved",
+      "reviewed_by": "reviewer name",
+      "evidence": "Record the explicit approval evidence observed in the source document."
+    }
+  ]
+}
